@@ -7,7 +7,7 @@ SetCompressor /SOLID lzma
 !define EXENAME   "Kirbac.exe"
 !define COMPANY   "sayganweb.com"
 !ifndef VERSION
-  !define VERSION "1.7.0"
+  !define VERSION "1.8.0"
 !endif
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\Kirbac"
 

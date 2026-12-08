@@ -5,7 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 
 const PORT = 47777;
 const HOST = '127.0.0.1';
@@ -13,6 +13,7 @@ const BASE = `http://${HOST}:${PORT}`;
 const IDLE_TIMEOUT_MS = 4 * 60 * 1000;   // bu kadar süre olay gelmezse dur
 const LIMIT_WINDOW_MS = 15 * 60 * 1000;  // bu süredeki limitler seviyeyi artırır
 const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
 
 // Kaldırma programı bu bayrakla çağırır: hook'ları temizle, açılışta başlatmayı kapat, çık.
 const UNINSTALL_FLAG = process.argv.includes('--kaldir');
@@ -81,7 +82,36 @@ while ($true) {
 }
 `;
 
-let ps = null, psQueue = [], psBuf = '', psStatus = IS_WIN ? 'başlatılıyor' : 'yok (Windows değil)';
+let ps = null, psQueue = [], psBuf = '', psStatus = IS_WIN ? 'başlatılıyor' : IS_MAC ? 'macOS (osascript)' : 'yok';
+
+// macOS: öndeki pencere ve konumu (CGWindowList, ek izin gerektirmez)
+const MAC_JXA = `
+ObjC.import('AppKit');
+ObjC.import('CoreGraphics');
+function run(argv) {
+  var mode = argv[0], wid = parseInt(argv[1] || '0', 10);
+  var front = $.NSWorkspace.sharedWorkspace.frontmostApplication;
+  var fpid = front.processIdentifier;
+  var list = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(mode === 'fg' ? 17 : 8, mode === 'fg' ? 0 : wid))) || [];
+  for (var i = 0; i < list.length; i++) {
+    var w = list[i];
+    if (mode === 'fg' && (w.kCGWindowOwnerPID !== fpid || w.kCGWindowLayer !== 0)) continue;
+    if (mode !== 'fg' && w.kCGWindowNumber !== wid) continue;
+    var b = w.kCGWindowBounds || {};
+    return JSON.stringify({ h: w.kCGWindowNumber, x: b.X, y: b.Y, w: b.Width, hh: b.Height,
+      name: w.kCGWindowOwnerName || '', fg: w.kCGWindowOwnerPID === fpid, min: !w.kCGWindowIsOnscreen, alive: true });
+  }
+  return JSON.stringify({ alive: false, name: ObjC.unwrap(front.localizedName) || '' });
+}`;
+function queryMac(cmd) {
+  return new Promise((resolve) => {
+    const [mode, id] = cmd.split(' ');
+    execFile('/usr/bin/osascript', ['-l', 'JavaScript', '-e', MAC_JXA, mode, id || '0'], { timeout: 3000 }, (err, out) => {
+      if (err) { psStatus = 'osascript hatası: ' + String(err.message).slice(0, 120); return resolve(null); }
+      try { psStatus = 'çalışıyor (macOS)'; resolve(JSON.parse(String(out).trim())); } catch (_) { resolve(null); }
+    });
+  });
+}
 function startHelper() {
   if (!IS_WIN) return;
   try {
@@ -107,6 +137,7 @@ function startHelper() {
   } catch (_) { ps = null; }
 }
 function query(cmd) {
+  if (IS_MAC) return queryMac(cmd);
   return new Promise((resolve) => {
     if (!ps) return resolve(null);
     const t = setTimeout(() => { const i = psQueue.indexOf(done); if (i >= 0) psQueue.splice(i, 1); resolve(null); }, 3000);
@@ -119,7 +150,7 @@ function query(cmd) {
 // ---------------- Hook'suz izleyici ----------------
 // Enter'a basınca ve sonra ekranda kendiliğinden yazı akınca kırbaçlar.
 let extLast = 0;
-let watcher = null, watchStatus = IS_WIN ? 'kapalı' : 'yok (Windows değil)', watchBuf = '';
+let watcher = null, watchStatus = IS_WIN ? 'kapalı' : IS_MAC ? 'macOS’ta henüz yok (hook ve Chrome eklentisi çalışır)' : 'yok', watchBuf = '';
 function watchPattern() {
   const parts = Object.keys(WATCH_APPS).filter((k) => cfg.watchApps[k]).map((k) => WATCH_APPS[k].re);
   return parts.length ? '^(' + parts.join('|') + ')$' : '^$';
@@ -387,6 +418,7 @@ function createWindow() {
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true);
+  if (IS_MAC) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.loadFile(path.join(__dirname, 'overlay.html'));
   win.webContents.on('did-finish-load', () => { lastSent = ''; lastBounds = ''; layoutWindow(); push(); });
 }
@@ -476,6 +508,17 @@ function testOn(ms, limit) {
 
 // ---------------- Kaldırma ----------------
 function uninstallSelf() {
+  if (IS_MAC) {
+    const r = dialog.showMessageBoxSync({ type: 'question', buttons: ['Kaldır', 'Vazgeç'], defaultId: 1, cancelId: 1, title: 'Kırbaç', message: 'Kırbaç kaldırılsın mı?', detail: 'Claude Code ve Cursor hook’ları temizlenecek, uygulama Çöp Sepeti’ne taşınacak.' });
+    if (r !== 0) return;
+    try { disconnectAll(); } catch (_) {}
+    try { app.setLoginItemSettings({ openAtLogin: false }); } catch (_) {}
+    try { fs.rmSync(app.getPath('userData'), { recursive: true, force: true }); } catch (_) {}
+    const bundle = path.resolve(process.execPath, '..', '..', '..');
+    if (app.isPackaged && bundle.endsWith('.app')) shell.trashItem(bundle).catch(() => {}).finally(() => app.quit());
+    else app.quit();
+    return;
+  }
   const dir = path.dirname(process.execPath);
   const un = fs.readdirSync(dir).find((f) => /^(Kaldir|Uninstall .*)\.exe$/i.test(f));
   if (!app.isPackaged || !un) {
@@ -548,11 +591,12 @@ function updateTray() {
     { label: (isConnected(cursorPath()) ? '✓ ' : '') + 'Cursor’a bağla', click: () => safely(connectCursor, 'Cursor’a bağlandı. Cursor’da prompt gönderince sohbet paneline kırbaç iner. Olmazsa Cursor’u yeniden başlat.') },
     { label: 'Bağlantıları kaldır', click: () => safely(disconnectAll, 'Kırbaç hook’ları kaldırıldı.') },
     { type: 'separator' },
-    { label: 'Otomatik algıla (hook gerekmez): Enter → cevap akarken kırbaçla', type: 'checkbox', checked: cfg.watch, click: (i) => { cfg.watch = i.checked; saveCfg(); startWatcher(); updateTray(); } },
-    { label: 'Otomatik algılanan uygulamalar', submenu: Object.keys(WATCH_APPS).map((k) => ({ label: WATCH_APPS[k].label, type: 'checkbox', checked: !!cfg.watchApps[k], click: (i) => { cfg.watchApps[k] = i.checked; saveCfg(); startWatcher(); } })).concat([
+    ...(IS_WIN ? [] : [{ label: 'Otomatik algılama: macOS’ta yakında (hook + Chrome eklentisi çalışır)', enabled: false }]),
+    ...(!IS_WIN ? [] : [{ label: 'Otomatik algıla (hook gerekmez): Enter → cevap akarken kırbaçla', type: 'checkbox', checked: cfg.watch, click: (i) => { cfg.watch = i.checked; saveCfg(); startWatcher(); updateTray(); } }]),
+    ...(!IS_WIN ? [] : [{ label: 'Otomatik algılanan uygulamalar', submenu: Object.keys(WATCH_APPS).map((k) => ({ label: WATCH_APPS[k].label, type: 'checkbox', checked: !!cfg.watchApps[k], click: (i) => { cfg.watchApps[k] = i.checked; saveCfg(); startWatcher(); } })).concat([
       { type: 'separator' },
       { label: 'Tarayıcıda AI siteleri (sekme başlığından: ChatGPT, Gemini, DeepSeek, Claude, Grok…)', type: 'checkbox', checked: !!cfg.watchApps.browsers, click: (i) => { cfg.watchApps.browsers = i.checked; saveCfg(); startWatcher(); } }
-    ]) },
+    ]) }]),
     { type: 'separator' },
     { label: 'Ses', type: 'checkbox', checked: !cfg.muted, click: (i) => { cfg.muted = !i.checked; saveCfg(); push({}); } },
     { label: 'Vurulacak yer', submenu: [
@@ -560,7 +604,7 @@ function updateTray() {
       { label: 'Pencerenin tamamı', type: 'radio', checked: cfg.zone === 'full', click: () => { cfg.zone = 'full'; saveCfg(); lastBounds = ''; layoutWindow(); } }
     ] },
     { label: 'Sadece o pencere öndeyken göster', type: 'checkbox', checked: cfg.foregroundOnly, click: (i) => { cfg.foregroundOnly = i.checked; saveCfg(); push(); } },
-    { label: 'Windows açılışında başlat', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
+    { label: IS_MAC ? 'Mac açılışında başlat' : 'Windows açılışında başlat', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }) },
     { type: 'separator' },
     { label: 'Kırbaç’ı kaldır (uninstall)…', click: uninstallSelf },
     { label: 'Çıkış', click: () => app.quit() }
@@ -568,6 +612,7 @@ function updateTray() {
 }
 
 app.whenReady().then(() => {
+  if (IS_MAC && app.dock) app.dock.hide();
   if (UNINSTALL_FLAG) {
     try { disconnectAll(); } catch (_) {}
     try { app.setLoginItemSettings({ openAtLogin: false }); } catch (_) {}

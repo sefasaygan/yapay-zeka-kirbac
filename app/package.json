@@ -1,7 +1,7 @@
 {
   "name": "kirbac",
   "productName": "Kirbac",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "AI çalışırken kırbaç şaklatan masaüstü animasyonu — sayganweb.com",
   "main": "main.js",
   "author": "sayganweb.com",
@@ -20,12 +20,35 @@
       "overlay.js",
       "whip.js",
       "icon.png",
-      "watcher.cs"
+      "watcher.cs",
+      "icon-1024.png"
     ],
     "win": {
       "icon": "icon.ico",
       "target": "dir",
       "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "icon-1024.png",
+      "category": "public.app-category.entertainment",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "artifactName": "Kirbac-macOS-${version}.dmg",
+      "title": "Kırbaç ${version}"
     }
   },
   "devDependencies": {
