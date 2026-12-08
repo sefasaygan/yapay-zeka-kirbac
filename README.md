@@ -11,7 +11,8 @@
 
 <p align="center">
   <img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-green">
-  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows%2010%2F11-blue">
+  <img alt="Platform: Windows" src="https://img.shields.io/badge/Windows-10%2F11-blue">
+  <img alt="Platform: macOS" src="https://img.shields.io/badge/macOS-Intel%20%2B%20Apple%20Silicon-lightgrey">
   <img alt="Chrome eklentisi" src="https://img.shields.io/badge/Chrome-eklenti-yellow">
   <img alt="Açık kaynak" src="https://img.shields.io/badge/a%C3%A7%C4%B1k%20kaynak-%E2%9D%A4-red">
 </p>
@@ -82,6 +83,11 @@ Cursor · Claude · ChatGPT · Gemini · DeepSeek · Grok · Copilot · Perplexi
 - **Claude Code** → `UserPromptSubmit`, `PostToolUse`, `Stop`, `StopFailure` (rate limit → LİMİT MODU)
 - **Cursor** → `beforeSubmitPrompt`, `afterFileEdit`, `stop`
 
+### Masaüstü uygulaması (macOS)
+
+Claude Code ve Cursor hook'ları, kırbacın prompt yazılan pencereye inmesi, limit modu, prompt'a göre laflar.
+Hook gerektirmeyen otomatik algılama şimdilik yalnızca Windows'ta. Ayrıntılar: [**macos/README.md**](macos/README.md)
+
 ### Chrome eklentisi
 
 claude.ai · chatgpt.com · gemini.google.com · chat.deepseek.com · grok.com · perplexity.ai · copilot.microsoft.com
@@ -92,15 +98,20 @@ Eklenti cevap mesajının kendisini bulur, kırbacı onun üstüne indirir ve me
 
 ## 🚀 Kurulum
 
-### 1) Masaüstü uygulaması
+### 1) Masaüstü uygulaması (🪟 Windows)
 
-1. [**Releases**](../../releases) sayfasından `Kirbac-Kurulum-x.y.z.exe` dosyasını indir ve çalıştır.
+1. [**Releases**](../../releases/latest) sayfasından `Kirbac-Kurulum-x.y.z.exe` dosyasını indir ve çalıştır.
    - Windows “Bilgisayarınız korundu” uyarısı verirse: **Ek bilgi → Yine de çalıştır** (uygulama imzasız olduğu için bu uyarı çıkar).
 2. Saatin yanındaki sarı kırbaç simgesi görünür. **Bu kadar**, otomatik algılama hemen çalışır.
 3. *(İsteğe bağlı)* Tepsi simgesine sağ tıkla → **Claude Code'a bağla** / **Cursor'a bağla**.
    Böylece prompt metni de okunur ve limit hataları kesin algılanır. Cursor'u bir kez yeniden başlat.
 
 **Tepsi menüsünde:** test butonları · sorun giderme raporu · ses · vurulacak yer · otomatik algılanan uygulamalar · Windows açılışında başlat · kaldır.
+
+### 🍎 macOS
+
+[Releases](../../releases/latest) sayfasından `Kirbac-macOS-x.y.z.dmg` dosyasını indir → aç → **Kirbac**'ı Uygulamalar'a sürükle → ilk açılışta **sağ tık → Aç**.
+Kırbaç menü çubuğunda çıkar. Adım adım anlatım: [**macos/README.md**](macos/README.md)
 
 ### 2) Chrome eklentisi
 
@@ -149,6 +160,8 @@ app/                    Masaüstü uygulaması (Electron)
   overlay.html/.js      Şeffaf üst katman penceresi
   kurulum.nsi           NSIS kurulum + kaldırma betiği
 chrome-extension/       Chrome eklentisi (Manifest V3)
+macos/                  macOS kurulum rehberi
+.github/workflows/      Windows .exe ve macOS .dmg dosyalarını otomatik derleyip Releases'a yükler
 docs/images/            README görselleri
 ```
 
@@ -190,7 +203,7 @@ Açık kaynaktır, katkılar memnuniyetle karşılanır!
 - Yeni laflar → `app/whip.js` içindeki `SHOUTS`, `FRENZY_SHOUTS`, `PROMPT_TPL` listeleri
 - Yeni AI uygulaması → `app/main.js` içindeki `WATCH_APPS`
 - Yeni AI sitesi → `chrome-extension/manifest.json` + `content.js` seçicileri
-- macOS / Linux desteği, yeni karakterler, yeni efektler… PR'larını bekliyoruz.
+- macOS için otomatik algılama, Linux desteği, yeni karakterler, yeni efektler… PR'larını bekliyoruz.
 
 Hata bulursan tepsi menüsündeki **Sorun gider** raporunu kopyalayıp bir *issue* aç.
 
