@@ -64,7 +64,7 @@ jobs:
             — [sayganweb.com](https://sayganweb.com)
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     needs: windows
     steps:
       - uses: actions/checkout@v4
