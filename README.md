@@ -2,7 +2,7 @@
   <img src="docs/images/logo.png" width="96" alt="Kırbaç logosu">
 </p>
 
-<h1 align="center">Kırbaç 🪢</h1>
+<h1 align="center">Yapay Zekâ Kırbacı 🪢</h1>
 
 <p align="center">
   <b>Yapay zekâ cevap yazarken, tam yazdığı yere kırbaç indiren açık kaynak masaüstü uygulaması ve Chrome eklentisi.</b><br>
@@ -165,10 +165,14 @@ docs/images/            README görselleri
 
 ## 🛠️ Kaynaktan derleme
 
+```bash
+git clone https://github.com/sefasaygan/yapay-zeka-kirbac.git
+```
+
 Gereksinimler: Node.js 18+, (kurulum dosyası için) [NSIS](https://nsis.sourceforge.io/).
 
 ```bash
-cd app
+cd yapay-zeka-kirbac/app
 npm install
 npm start                                   # geliştirme modunda çalıştır
 npx electron-builder --win dir --x64        # dist/win-unpacked
