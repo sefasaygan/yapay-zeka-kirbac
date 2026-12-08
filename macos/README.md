@@ -4,7 +4,9 @@ macOS sürümü Intel ve Apple Silicon (M1/M2/M3/M4) Mac'lerde çalışır. macO
 
 ## ⬇️ İndir
 
-[**Releases**](https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest) sayfasından `Kirbac-macOS-x.y.z.dmg` dosyasını indir.
+👉 [**Kirbac-macOS.dmg — indir**](https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest/download/Kirbac-macOS.dmg)
+
+Tüm sürümler: [Releases](https://github.com/sefasaygan/yapay-zeka-kirbac/releases)
 
 ## 📦 Kurulum
 
