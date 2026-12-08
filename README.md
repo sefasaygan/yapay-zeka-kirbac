@@ -18,6 +18,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest/download/Kirbac-Windows-Kurulum.exe"><img alt="Windows için indir" src="https://img.shields.io/badge/%E2%AC%87%20Windows%20i%C3%A7in%20indir-.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  &nbsp;
+  <a href="https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest/download/Kirbac-macOS.dmg"><img alt="macOS için indir" src="https://img.shields.io/badge/%E2%AC%87%20macOS%20i%C3%A7in%20indir-.dmg-333333?style=for-the-badge&logo=apple&logoColor=white"></a>
+</p>
+
+<p align="center">
   <img src="docs/images/demo-chrome.gif" alt="Kırbaç, tarayıcıda AI cevabının üstüne vuruyor" width="820">
 </p>
 
@@ -100,7 +106,10 @@ Eklenti cevap mesajının kendisini bulur, kırbacı onun üstüne indirir ve me
 
 ### 1) Masaüstü uygulaması (🪟 Windows)
 
-1. [**Releases**](../../releases/latest) sayfasından `Kirbac-Kurulum-x.y.z.exe` dosyasını indir ve çalıştır.
+Adım adım anlatım: [**windows/README.md**](windows/README.md)
+
+
+1. [**Kirbac-Windows-Kurulum.exe**](https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest/download/Kirbac-Windows-Kurulum.exe) dosyasını indir ve çalıştır. (Tüm sürümler: [Releases](../../releases))
    - Windows “Bilgisayarınız korundu” uyarısı verirse: **Ek bilgi → Yine de çalıştır** (uygulama imzasız olduğu için bu uyarı çıkar).
 2. Saatin yanındaki sarı kırbaç simgesi görünür. **Bu kadar**, otomatik algılama hemen çalışır.
 3. *(İsteğe bağlı)* Tepsi simgesine sağ tıkla → **Claude Code'a bağla** / **Cursor'a bağla**.
@@ -110,7 +119,7 @@ Eklenti cevap mesajının kendisini bulur, kırbacı onun üstüne indirir ve me
 
 ### 🍎 macOS
 
-[Releases](../../releases/latest) sayfasından `Kirbac-macOS-x.y.z.dmg` dosyasını indir → aç → **Kirbac**'ı Uygulamalar'a sürükle → ilk açılışta **sağ tık → Aç**.
+[**Kirbac-macOS.dmg**](https://github.com/sefasaygan/yapay-zeka-kirbac/releases/latest/download/Kirbac-macOS.dmg) dosyasını indir → aç → **Kirbac**'ı Uygulamalar'a sürükle → ilk açılışta **sağ tık → Aç**.
 Kırbaç menü çubuğunda çıkar. Adım adım anlatım: [**macos/README.md**](macos/README.md)
 
 ### 2) Chrome eklentisi
@@ -160,6 +169,7 @@ app/                    Masaüstü uygulaması (Electron)
   overlay.html/.js      Şeffaf üst katman penceresi
   kurulum.nsi           NSIS kurulum + kaldırma betiği
 chrome-extension/       Chrome eklentisi (Manifest V3)
+windows/                Windows kurulum rehberi
 macos/                  macOS kurulum rehberi
 .github/workflows/      Windows .exe ve macOS .dmg dosyalarını otomatik derleyip Releases'a yükler
 docs/images/            README görselleri
