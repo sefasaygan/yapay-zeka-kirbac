@@ -1,0 +1,58 @@
+name: Kurulum dosyasını oluştur
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bağımlılıkları kur
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      - name: Uygulamayı paketle
+        working-directory: app
+        run: npx electron-builder --win dir --x64 --publish never
+
+      - name: NSIS kur
+        run: choco install nsis -y --no-progress
+
+      - name: Kurulum dosyasını oluştur
+        working-directory: app
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /INPUTCHARSET UTF8 "/DVERSION=$v" kurulum.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Release'e yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Yapay Zekâ Kırbacı v${{ env.VERSION }}
+          files: app/dist/Kirbac-Kurulum-${{ env.VERSION }}.exe
+          body: |
+            ## Yapay Zekâ Kırbacı v${{ env.VERSION }}
+
+            **Kurulum:** `Kirbac-Kurulum-${{ env.VERSION }}.exe` dosyasını indir ve çalıştır.
+            Windows "Bilgisayarınız korundu" derse: **Ek bilgi → Yine de çalıştır** (uygulama imzasız).
+
+            Kurulumdan sonra saatin yanında sarı kırbaç simgesi çıkar; otomatik algılama hemen çalışır.
+            Chrome eklentisi için depodaki `chrome-extension` klasörünü "Paketlenmemiş öğe yükle" ile ekle.
+
+            Kaldırmak için: Ayarlar → Uygulamalar → Kırbaç (sayganweb.com) → Kaldır.
+
+            — [sayganweb.com](https://sayganweb.com)
